@@ -133,7 +133,7 @@ fun SecureCalendarApp(
                                 contentDescription = null
                             )
                         },
-                        label = { Text("Календарь") }
+                        label = { Text(context.getString(R.string.calendar_title)) }
                     )
 
                     NavigationBarItem(
@@ -145,7 +145,7 @@ fun SecureCalendarApp(
                                 contentDescription = null
                             )
                         },
-                        label = { Text("Сравнение") }
+                        label = { Text(context.getString(R.string.comparison_title)) }
                     )
 
                     NavigationBarItem(
@@ -157,7 +157,7 @@ fun SecureCalendarApp(
                                 contentDescription = null
                             )
                         },
-                        label = { Text("Профиль") }
+                        label = { Text(context.getString(R.string.profile_title)) }
                     )
                 }
             }
@@ -186,7 +186,7 @@ fun SecureCalendarApp(
             when (page) {
                 AppPage.LOGIN -> {
                     LoginScreen(
-                        state = loginState.copy(isLoading = authOperation.isLoading, error = authOperation.error ?: loginState.error),
+                        state = loginState.copy(isLoading = authOperation.isLoading, errorRes = authOperation.errorRes ?: loginState.errorRes),
                         onLoginChange = {
                             loginState = loginState.copy(
                                 login = it,
@@ -204,12 +204,12 @@ fun SecureCalendarApp(
                         onLoginClick = {
                             val loginError =
                                 if (loginState.login.isBlank()) {
-                                    "Введите логин"
+                                    context.getString(R.string.auth_required_login)
                                 } else null
 
                             val passwordError =
                                 if (loginState.password.isBlank()) {
-                                    "Введите пароль"
+                                    context.getString(R.string.auth_required_password)
                                 } else null
 
                             loginState = loginState.copy(
@@ -231,7 +231,7 @@ fun SecureCalendarApp(
 
                 AppPage.REGISTER -> {
                     RegisterScreen(
-                        state = registerState.copy(isLoading = authOperation.isLoading, error = authOperation.error ?: registerState.error),
+                        state = registerState.copy(isLoading = authOperation.isLoading, errorRes = authOperation.errorRes ?: registerState.errorRes),
                         onUsernameChange = {
                             registerState = registerState.copy(
                                 username = it,
@@ -259,26 +259,26 @@ fun SecureCalendarApp(
                         onRegisterClick = {
                             val nameError =
                                 if (registerState.username.isBlank()) {
-                                    "Введите имя"
+                                    context.getString(R.string.auth_required_name)
                                 } else null
 
                             val loginError =
                                 if (registerState.login.isBlank()) {
-                                    "Введите логин"
+                                    context.getString(R.string.auth_required_login)
                                 } else null
 
                             val passwordError =
                                 if (registerState.password.isBlank()) {
-                                    "Введите пароль"
+                                    context.getString(R.string.auth_required_password)
                                 } else null
 
                             val confirmError = when {
                                 registerState.confirmPassword.isBlank() ->
-                                    "Подтвердите пароль"
+                                    context.getString(R.string.auth_confirm_password)
 
                                 registerState.password !=
                                         registerState.confirmPassword ->
-                                    "Пароли не совпадают"
+                                    context.getString(R.string.auth_passwords_mismatch)
 
                                 else -> null
                             }
@@ -364,7 +364,7 @@ fun SecureCalendarApp(
                             val account = activeAccount
                             if (account == null) {
                                 android.util.Log.e("SecureCalendar.Profile", "Server connect callback has no active local account; password omitted")
-                                profileState = profileState.copy(serverAuthError = "Нет активной локальной сессии. Выйдите и войдите в локальный аккаунт снова.")
+                                profileState = profileState.copy(serverAuthError = context.getString(R.string.profile_local_session_missing))
                             } else {
                                 val connect = {
                                     profileViewModel.connectToServer(

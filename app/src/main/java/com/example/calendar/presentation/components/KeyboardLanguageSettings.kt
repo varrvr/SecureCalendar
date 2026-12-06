@@ -17,6 +17,8 @@ import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.example.calendar.R
 
 val russianTextKeyboard = KeyboardOptions(
     hintLocales = LocaleList("ru-RU,en-US"),
@@ -44,7 +46,7 @@ fun openKeyboardLanguageSettings(context: Context) {
     catch (_: ActivityNotFoundException) {
         try { context.startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
         catch (_: ActivityNotFoundException) {
-            Toast.makeText(context, "Откройте настройки Android → Клавиатура → Языки → Русский", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, context.getString(R.string.keyboard_settings_fallback), Toast.LENGTH_LONG).show()
         }
     }
 }
@@ -55,6 +57,6 @@ fun KeyboardLanguageSettingsButton(modifier: Modifier = Modifier) {
     TextButton(onClick = { openKeyboardLanguageSettings(context) }, modifier = modifier.heightIn(min = 48.dp)) {
         Icon(Icons.Outlined.Keyboard, null, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(8.dp))
-        Text("Языки клавиатуры · RU / EN")
+        Text(stringResource(R.string.keyboard_languages))
     }
 }

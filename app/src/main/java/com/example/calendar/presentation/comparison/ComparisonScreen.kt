@@ -81,7 +81,7 @@ fun ComparisonScreen(
         }
         Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("С кем сравнить", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.comparison_choose_peer), style = MaterialTheme.typography.titleMedium)
                 OutlinedTextField(value = state.selectedUser.orEmpty(), onValueChange = onUserSelected,
                     keyboardOptions = russianLoginKeyboard,
                     label = { Text(stringResource(R.string.comparison_username)) },
@@ -113,7 +113,7 @@ fun ComparisonScreen(
         }
         Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("За какой период", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.comparison_choose_period), style = MaterialTheme.typography.titleMedium)
                 AdaptiveFieldRow(first = {
                     DateField(stringResource(R.string.comparison_period_start), state.periodStart, onPeriodStartChanged, it, !locked)
                 }, second = {
@@ -176,13 +176,13 @@ fun ComparisonScreen(
                                 formatComparisonTime(result.interval.start), formatComparisonTime(result.interval.end)),
                                 style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
                             if (result.meetingTitles.isNotEmpty()) {
-                                Text("Ваши встречи", style = MaterialTheme.typography.labelMedium,
+                                Text(stringResource(R.string.comparison_your_events), style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 result.meetingTitles.forEach { title ->
                                     Text(title, style = MaterialTheme.typography.bodyMedium)
                                 }
                             } else {
-                                Text("Название встречи недоступно в текущем календаре",
+                                Text(stringResource(R.string.comparison_title_unavailable),
                                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }

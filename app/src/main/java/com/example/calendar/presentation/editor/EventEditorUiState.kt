@@ -12,8 +12,8 @@ data class EventEditorUiState(
     val endDate: LocalDate = LocalDate.now(),
     val endTime: LocalTime = LocalTime.of(10, 0),
     val isPublic: Boolean = false,
-    val titleError: String? = null,
-    val intervalError: String? = null,
-    val saveError: String? = null,
+    val titleError: Int? = null,
+    val intervalError: Int? = null,
+    val saveError: Int? = null,
     val isSaving: Boolean = false
 )

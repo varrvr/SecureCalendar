@@ -5,6 +5,7 @@ import com.example.calendar.data.local.auth.LocalUserDao
 import com.example.calendar.data.local.auth.LocalUserEntity
 import com.example.calendar.domain.model.LocalAccount
 import com.example.calendar.domain.model.LocalAuthResult
+import com.example.calendar.domain.model.LocalAuthFailure
 import com.example.calendar.domain.model.ServerRegistrationStatus
 import com.example.calendar.domain.repository.LocalAuthRepository
 import com.example.calendar.domain.repository.SessionRepository
@@ -24,7 +25,7 @@ class LocalAuthRepositoryImpl(
         val name = displayName.trim()
         if (name.isEmpty() || normalized.length !in 3..64 || password.size !in 8..1024) {
             password.fill('\u0000')
-            return@withContext LocalAuthResult.Failure("Имя, логин или пароль не соответствуют требованиям")
+            return@withContext LocalAuthResult.Failure(LocalAuthFailure.INVALID_INPUT)
         }
         val salt = PasswordHasher.newSalt()
         val verifier = try { PasswordHasher.derive(password, salt) } finally { password.fill('\u0000') }
@@ -56,7 +57,7 @@ class LocalAuthRepositoryImpl(
         val failure = attempts.computeIfAbsent(normalized) { Failures() }
         if (now < failure.blockedUntil) {
             password.fill('\u0000')
-            return@withContext LocalAuthResult.Failure("Слишком много попыток. Повторите позже")
+            return@withContext LocalAuthResult.Failure(LocalAuthFailure.TOO_MANY_ATTEMPTS)
         }
         val user = try {
             users.getByUsername(normalized)

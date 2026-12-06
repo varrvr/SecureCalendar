@@ -13,6 +13,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
+import com.example.calendar.R
 import com.example.calendar.presentation.components.AdaptiveFieldRow
 import com.example.calendar.presentation.components.DateField
 import com.example.calendar.presentation.components.TimeField
@@ -44,39 +47,43 @@ fun EventEditorScreen(
     val enabled = !uiState.isSaving
     val duration = Duration.between(uiState.startDate.atTime(uiState.startTime), uiState.endDate.atTime(uiState.endTime))
     Column(modifier.fillMaxSize().imePadding()) {
-        TopAppBar(title = { Text(if (uiState.isEditing) "Встреча" else "Новая встреча") },
+        TopAppBar(title = { Text(stringResource(if (uiState.isEditing) R.string.editor_title else R.string.editor_new_title)) },
             navigationIcon = { IconButton(onClick = onBackClick, enabled = enabled) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, "Назад")
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.navigation_back))
             } }, actions = {
                 IconButton(onClick = { openKeyboardLanguageSettings(context) }) {
-                    Icon(Icons.Outlined.Keyboard, "Настроить русский и английский ввод")
+                    Icon(Icons.Outlined.Keyboard, stringResource(R.string.keyboard_settings))
                 }
             })
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp)) {
             OutlinedTextField(value = uiState.title, onValueChange = onTitleChange,
-                label = { Text("Название встречи") }, placeholder = { Text("Например, кофе с друзьями") },
+                label = { Text(stringResource(R.string.editor_event_title)) }, placeholder = { Text(stringResource(R.string.editor_title_example)) },
                 modifier = Modifier.fillMaxWidth(), singleLine = true, enabled = enabled,
                 isError = uiState.titleError != null,
-                supportingText = uiState.titleError?.let { error -> { Text(error) } },
+                supportingText = uiState.titleError?.let { error -> { Text(stringResource(error)) } },
                 keyboardOptions = russianTextKeyboard.copy(imeAction = ImeAction.Done))
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Начало", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.editor_start), style = MaterialTheme.typography.titleMedium)
                 AdaptiveFieldRow(first = {
-                    DateField("Дата начала", uiState.startDate, onStartDateChange, it, enabled)
+                    DateField(stringResource(R.string.editor_start_date), uiState.startDate, onStartDateChange, it, enabled)
                 }, second = {
-                    TimeField("Время начала", uiState.startTime, onStartTimeChange, it, enabled)
+                    TimeField(stringResource(R.string.editor_start_time), uiState.startTime, onStartTimeChange, it, enabled)
                 })
             }
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Окончание", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.editor_end), style = MaterialTheme.typography.titleMedium)
                 AdaptiveFieldRow(first = {
-                    DateField("Дата окончания", uiState.endDate, onEndDateChange, it, enabled)
+                    DateField(stringResource(R.string.editor_end_date), uiState.endDate, onEndDateChange, it, enabled)
                 }, second = {
-                    TimeField("Время окончания", uiState.endTime, onEndTimeChange, it, enabled)
+                    TimeField(stringResource(R.string.editor_end_time), uiState.endTime, onEndTimeChange, it, enabled)
                 })
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(30L to "30 мин", 60L to "1 час", 120L to "2 часа").forEach { (minutes, label) ->
+                    listOf(
+                        30L to pluralStringResource(R.plurals.duration_minutes, 30, 30),
+                        60L to pluralStringResource(R.plurals.duration_hours, 1, 1),
+                        120L to pluralStringResource(R.plurals.duration_hours, 2, 2)
+                    ).forEach { (minutes, label) ->
                         FilterChip(selected = duration == Duration.ofMinutes(minutes), enabled = enabled,
                             onClick = {
                                 val end = uiState.startDate.atTime(uiState.startTime).plusMinutes(minutes)
@@ -85,36 +92,36 @@ fun EventEditorScreen(
                             }, label = { Text(label) })
                     }
                 }
-                uiState.intervalError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                uiState.intervalError?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("Учитывать при сравнении", style = MaterialTheme.typography.titleSmall)
-                    Text("Только занятое время. Название встречи остаётся у вас.",
+                    Text(stringResource(R.string.editor_include_in_comparison), style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(R.string.editor_privacy_help),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Switch(checked = uiState.isPublic, onCheckedChange = onPublicChange, enabled = enabled)
             }
-            uiState.saveError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            uiState.saveError?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
         }
         Surface(color = MaterialTheme.colorScheme.surface) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (uiState.isEditing) TextButton(onClick = { deleteConfirmation = true }, enabled = enabled,
-                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text("Удалить") }
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text(stringResource(R.string.common_delete)) }
                 Button(onClick = onSaveClick, enabled = enabled, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) {
                     if (uiState.isSaving) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp,
                         color = MaterialTheme.colorScheme.onPrimary)
-                    else Text("Сохранить встречу")
+                    else Text(stringResource(R.string.editor_save))
                 }
             }
         }
     }
     if (deleteConfirmation) AlertDialog(onDismissRequest = { deleteConfirmation = false },
-        title = { Text("Удалить встречу?") }, text = { Text("Восстановить удалённую встречу будет невозможно.") },
+        title = { Text(stringResource(R.string.editor_delete_title)) }, text = { Text(stringResource(R.string.editor_delete_message)) },
         confirmButton = { TextButton(onClick = { deleteConfirmation = false; onDeleteClick() }) {
-            Text("Удалить", color = MaterialTheme.colorScheme.error)
-        } }, dismissButton = { TextButton(onClick = { deleteConfirmation = false }) { Text("Отмена") } })
+            Text(stringResource(R.string.common_delete), color = MaterialTheme.colorScheme.error)
+        } }, dismissButton = { TextButton(onClick = { deleteConfirmation = false }) { Text(stringResource(R.string.common_cancel)) } })
 }

@@ -13,6 +13,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.example.calendar.R
 import com.example.calendar.presentation.components.russianTextKeyboard
 import com.example.calendar.presentation.components.russianLoginKeyboard
 import com.example.calendar.presentation.components.russianPasswordKeyboard
@@ -25,6 +27,7 @@ data class LoginUiState(
     val loginError: String? = null,
     val passwordError: String? = null,
     val error: String? = null,
+    val errorRes: Int? = null,
     val isLoading: Boolean = false
 )
 
@@ -38,6 +41,7 @@ data class RegisterUiState(
     val passwordError: String? = null,
     val confirmPasswordError: String? = null,
     val error: String? = null,
+    val errorRes: Int? = null,
     val isLoading: Boolean = false
 )
 
@@ -77,9 +81,9 @@ private fun PasswordField(
                         Icons.Default.Visibility
                     },
                     contentDescription = if (visible) {
-                        "Скрыть пароль"
+                        stringResource(R.string.auth_hide_password)
                     } else {
-                        "Показать пароль"
+                        stringResource(R.string.auth_show_password)
                     }
                 )
             }
@@ -111,7 +115,7 @@ fun LoginScreen(
         Spacer(Modifier.height(32.dp))
 
         Text(
-            text = "Вход",
+            text = stringResource(R.string.auth_sign_in_title),
             style = MaterialTheme.typography.headlineLarge
         )
 
@@ -119,7 +123,7 @@ fun LoginScreen(
             value = state.login,
             onValueChange = onLoginChange,
             keyboardOptions = russianLoginKeyboard,
-            label = { Text("Логин") },
+            label = { Text(stringResource(R.string.auth_login)) },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
             enabled = !state.isLoading,
@@ -132,7 +136,7 @@ fun LoginScreen(
         PasswordField(
             value = state.password,
             onChange = onPasswordChange,
-            label = "Пароль",
+            label = stringResource(R.string.auth_password),
             error = state.passwordError,
             enabled = !state.isLoading
         )
@@ -143,6 +147,7 @@ fun LoginScreen(
                 color = MaterialTheme.colorScheme.error
             )
         }
+        state.errorRes?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
 
         Button(
             onClick = onLoginClick,
@@ -155,7 +160,7 @@ fun LoginScreen(
                     strokeWidth = 2.dp
                 )
             } else {
-                Text("Войти")
+                Text(stringResource(R.string.auth_sign_in))
             }
         }
 
@@ -164,7 +169,7 @@ fun LoginScreen(
             enabled = !state.isLoading,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Создать аккаунт")
+            Text(stringResource(R.string.auth_create_account))
         }
         KeyboardLanguageSettingsButton(Modifier.fillMaxWidth())
     }
@@ -190,7 +195,7 @@ fun RegisterScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text(
-            text = "Регистрация",
+            text = stringResource(R.string.auth_registration_title),
             style = MaterialTheme.typography.headlineLarge
         )
 
@@ -199,7 +204,7 @@ fun RegisterScreen(
             onValueChange = onUsernameChange,
             keyboardOptions = russianTextKeyboard,
             modifier = Modifier.fillMaxWidth(),
-            label = { Text("Имя пользователя") },
+            label = { Text(stringResource(R.string.auth_display_name)) },
             singleLine = true,
             enabled = !state.isLoading,
             isError = state.usernameError != null,
@@ -213,7 +218,7 @@ fun RegisterScreen(
             onValueChange = onLoginChange,
             keyboardOptions = russianLoginKeyboard,
             modifier = Modifier.fillMaxWidth(),
-            label = { Text("Логин") },
+            label = { Text(stringResource(R.string.auth_login)) },
             singleLine = true,
             enabled = !state.isLoading,
             isError = state.loginError != null,
@@ -225,7 +230,7 @@ fun RegisterScreen(
         PasswordField(
             value = state.password,
             onChange = onPasswordChange,
-            label = "Пароль",
+            label = stringResource(R.string.auth_password),
             error = state.passwordError,
             enabled = !state.isLoading
         )
@@ -233,7 +238,7 @@ fun RegisterScreen(
         PasswordField(
             value = state.confirmPassword,
             onChange = onConfirmPasswordChange,
-            label = "Подтверждение пароля",
+            label = stringResource(R.string.auth_confirm_password),
             error = state.confirmPasswordError,
             enabled = !state.isLoading
         )
@@ -244,6 +249,7 @@ fun RegisterScreen(
                 color = MaterialTheme.colorScheme.error
             )
         }
+        state.errorRes?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
 
         Button(
             onClick = onRegisterClick,
@@ -256,7 +262,7 @@ fun RegisterScreen(
                     strokeWidth = 2.dp
                 )
             } else {
-                Text("Зарегистрироваться")
+                Text(stringResource(R.string.auth_register))
             }
         }
 
@@ -265,7 +271,7 @@ fun RegisterScreen(
             enabled = !state.isLoading,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Уже есть аккаунт? Войти")
+            Text(stringResource(R.string.auth_existing_account))
         }
         KeyboardLanguageSettingsButton(Modifier.fillMaxWidth())
     }

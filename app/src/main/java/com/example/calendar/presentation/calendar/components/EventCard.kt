@@ -11,6 +11,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.example.calendar.R
 import com.example.calendar.domain.model.CalendarEvent
 import com.example.calendar.util.ruLocale
 import java.time.ZoneId
@@ -35,7 +37,7 @@ fun EventCard(event: CalendarEvent, onClick: () -> Unit) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Icon(if (event.isPublic) Icons.Outlined.PeopleOutline else Icons.Outlined.Lock, null,
                         modifier = Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(if (event.isPublic) "Учитывается при сравнении" else "Только для вас",
+                    Text(stringResource(if (event.isPublic) R.string.event_visibility_comparison else R.string.event_visibility_private),
                         color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                 }
             }

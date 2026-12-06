@@ -16,6 +16,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
+import com.example.calendar.R
 import com.example.calendar.horoscope.HoroscopeCard
 import com.example.calendar.domain.model.CalendarEvent
 import com.example.calendar.presentation.calendar.components.EventCard
@@ -70,7 +73,7 @@ fun CalendarScreen(
             item {
                 Column {
                     Text(
-                        text = "Мой календарь",
+                        text = stringResource(R.string.calendar_title),
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Bold
                     )
@@ -101,17 +104,17 @@ fun CalendarScreen(
                         }
                     }
                     Spacer(Modifier.height(20.dp))
-                    Text("Встречи · ${selectedEvents.size}", style = MaterialTheme.typography.titleMedium)
+                    Text(pluralStringResource(R.plurals.calendar_events_count, selectedEvents.size, selectedEvents.size), style = MaterialTheme.typography.titleMedium)
                     Spacer(Modifier.height(12.dp))
                 }
             }
             if (selectedEvents.isEmpty()) {
                 item {
                     Column(Modifier.fillMaxWidth().padding(vertical = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("День без встреч", style = MaterialTheme.typography.titleMedium)
-                        Text("Оставьте время для себя или запланируйте что-нибудь приятное.",
+                        Text(stringResource(R.string.calendar_empty_day), style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.calendar_empty_day_help),
                             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        TextButton(onClick = onAddEventClick) { Text("Добавить встречу") }
+                        TextButton(onClick = onAddEventClick) { Text(stringResource(R.string.calendar_add_event)) }
                     }
                 }
             } else {
@@ -134,7 +137,7 @@ fun CalendarScreen(
         ) {
             Icon(Icons.Default.Add, null)
             Spacer(Modifier.width(8.dp))
-            Text("Новая встреча")
+            Text(stringResource(R.string.editor_new_title))
         }
     }
 }

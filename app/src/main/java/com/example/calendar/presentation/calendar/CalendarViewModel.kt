@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.calendar.domain.model.CalendarEvent
+import com.example.calendar.R
 import com.example.calendar.domain.model.CalendarTab
 import com.example.calendar.domain.model.TimeInterval
 import com.example.calendar.domain.repository.EventRepository
@@ -198,13 +199,13 @@ class CalendarViewModel(
             .toInstant()
 
         val titleError = if (state.title.isBlank()) {
-            "Введите название встречи"
+            R.string.editor_title_required
         } else {
             null
         }
 
         val intervalError = if (!end.isAfter(start)) {
-            "Окончание должно быть позже начала"
+            R.string.editor_end_after_start
         } else {
             null
         }
@@ -247,7 +248,7 @@ class CalendarViewModel(
             } catch (e: Exception) {
                 editorState = editorState?.copy(
                     isSaving = false,
-                    saveError = "Не удалось сохранить встречу. Повторите попытку."
+                    saveError = R.string.editor_save_failed
                 )
             }
         }
@@ -271,7 +272,7 @@ class CalendarViewModel(
             } catch (e: Exception) {
                 editorState = editorState?.copy(
                     isSaving = false,
-                    saveError = "Не удалось удалить встречу"
+                    saveError = R.string.editor_delete_failed
                 )
             }
         }

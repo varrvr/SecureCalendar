@@ -84,10 +84,10 @@ fun ProfileScreen(
         }
         Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("Подключение", style = MaterialTheme.typography.titleMedium)
-                Text(if (state.isConnected) "Сервер подключён" else "Сервер не подключён",
+                Text(context.getString(R.string.profile_connection), style = MaterialTheme.typography.titleMedium)
+                Text(context.getString(if (state.isConnected) R.string.profile_connected else R.string.profile_disconnected),
                     color = if (state.isConnected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
-                Text("Календарь доступен без подключения. Сервер нужен для сравнения встреч.",
+                Text(context.getString(R.string.profile_connection_help),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Button(onClick = {
                     Log.i(logTag, "Connect-to-server button clicked; configured=${state.serverConfigured}")
@@ -97,13 +97,13 @@ fun ProfileScreen(
                     if (state.isServerAuthLoading) {
                         CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
                         Spacer(Modifier.width(8.dp))
-                        Text("Подключаемся…")
+                        Text(context.getString(R.string.profile_connecting))
                     } else Text(if (state.isConnected) context.getString(R.string.profile_refresh_session)
                         else context.getString(R.string.profile_connect))
                 }
                 state.serverAuthError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 TextButton(onClick = { showAddress = !showAddress }, modifier = Modifier.fillMaxWidth()) {
-                    Text(if (showAddress) "Скрыть настройки сервера" else "Настроить адрес сервера")
+                    Text(context.getString(if (showAddress) R.string.profile_hide_address else R.string.profile_configure_address))
                 }
                 AnimatedVisibility(showAddress) {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -124,9 +124,9 @@ fun ProfileScreen(
         }
         Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("Защита данных", style = MaterialTheme.typography.titleMedium)
-                Text(if (state.publicKeyFingerprint == null) "Создайте ключ для защищённого сравнения встреч."
-                    else "Ключ для защищённого сравнения создан.", style = MaterialTheme.typography.bodyMedium,
+                Text(context.getString(R.string.profile_data_protection), style = MaterialTheme.typography.titleMedium)
+                Text(context.getString(if (state.publicKeyFingerprint == null) R.string.profile_create_key_help
+                    else R.string.profile_key_created), style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (state.publicKeyFingerprint == null) {
                     FilledTonalButton(onClick = onCreateKeyClick, enabled = !state.isCreatingKey,
@@ -140,7 +140,7 @@ fun ProfileScreen(
                 }
                 state.keyError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 TextButton(onClick = { showSecurity = !showSecurity }, modifier = Modifier.fillMaxWidth()) {
-                    Text(if (showSecurity) "Скрыть сведения" else "Сведения о защите")
+                    Text(context.getString(if (showSecurity) R.string.profile_hide_security else R.string.profile_show_security))
                 }
                 AnimatedVisibility(showSecurity) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

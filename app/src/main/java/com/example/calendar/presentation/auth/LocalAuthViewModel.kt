@@ -4,17 +4,17 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.calendar.domain.model.LocalAccount
 import com.example.calendar.domain.model.LocalAuthResult
+import com.example.calendar.domain.model.LocalAuthFailure
 import com.example.calendar.domain.repository.LocalAuthRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.CancellationException
-import android.database.sqlite.SQLiteException
-import java.security.GeneralSecurityException
+import com.example.calendar.R
 
 data class AuthOperationState(
     val isLoading: Boolean = false,
-    val error: String? = null,
+    val errorRes: Int? = null,
     val account: LocalAccount? = null
 )
 
@@ -38,19 +38,17 @@ class LocalAuthViewModel(private val repository: LocalAuthRepository) : ViewMode
             try {
                 when (val result = operation(passwordChars)) {
                     is LocalAuthResult.Success -> _state.value = AuthOperationState(account = result.account)
-                    LocalAuthResult.InvalidCredentials -> _state.value = AuthOperationState(error = "Неверный логин или пароль")
-                    LocalAuthResult.UsernameTaken -> _state.value = AuthOperationState(error = "Этот логин уже занят")
-                    is LocalAuthResult.Failure -> _state.value = AuthOperationState(error = result.message)
+                    LocalAuthResult.InvalidCredentials -> _state.value = AuthOperationState(errorRes = R.string.auth_invalid_credentials)
+                    LocalAuthResult.UsernameTaken -> _state.value = AuthOperationState(errorRes = R.string.auth_username_taken)
+                    is LocalAuthResult.Failure -> _state.value = AuthOperationState(errorRes = when (result.reason) {
+                        LocalAuthFailure.INVALID_INPUT -> R.string.auth_invalid_input
+                        LocalAuthFailure.TOO_MANY_ATTEMPTS -> R.string.auth_too_many_attempts
+                    })
                 }
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
-                val message = when (error) {
-                    is SQLiteException -> "Не удалось сохранить аккаунт в локальной базе данных. (${error.javaClass.simpleName})"
-                    is GeneralSecurityException -> "На устройстве недоступна проверка пароля. (${error.javaClass.simpleName})"
-                    else -> "Не удалось выполнить операцию. (${error.javaClass.simpleName})"
-                }
-                _state.value = AuthOperationState(error = message)
+                _state.value = AuthOperationState(errorRes = R.string.auth_operation_failed)
             } finally {
                 passwordChars.fill('\u0000')
             }

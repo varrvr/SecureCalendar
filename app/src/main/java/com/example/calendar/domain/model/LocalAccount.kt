@@ -8,5 +8,7 @@ sealed interface LocalAuthResult {
     data class Success(val account: LocalAccount) : LocalAuthResult
     data object InvalidCredentials : LocalAuthResult
     data object UsernameTaken : LocalAuthResult
-    data class Failure(val message: String) : LocalAuthResult
+    data class Failure(val reason: LocalAuthFailure) : LocalAuthResult
 }
+
+enum class LocalAuthFailure { INVALID_INPUT, TOO_MANY_ATTEMPTS }

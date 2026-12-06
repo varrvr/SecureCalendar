@@ -15,6 +15,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.example.calendar.R
 import com.example.calendar.presentation.editor.MeetingTimePickerDialog
 import com.example.calendar.util.ruLocale
 import java.time.Instant
@@ -94,15 +96,15 @@ fun DateSelectionDialog(current: LocalDate, title: String,
         confirmButton = {
             TextButton(enabled = state.selectedDateMillis != null, onClick = {
                 state.selectedDateMillis?.let { onConfirm(Instant.ofEpochMilli(it).atOffset(ZoneOffset.UTC).toLocalDate()) }
-            }) { Text("Выбрать") }
-        }, dismissButton = { TextButton(onClick = onDismiss) { Text("Отмена") } }) {
+            }) { Text(stringResource(R.string.common_select)) }
+        }, dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) } }) {
         Column(Modifier.verticalScroll(rememberScrollState())) {
             DatePicker(state = state, title = {
                 Text(title, Modifier.padding(start = 24.dp, top = 16.dp), style = MaterialTheme.typography.labelLarge)
             }, showModeToggle = true)
             Row(Modifier.padding(horizontal = 24.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(onClick = { state.selectedDateMillis = LocalDate.now().atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli() }) { Text("Сегодня") }
-                TextButton(onClick = { state.selectedDateMillis = LocalDate.now().plusDays(1).atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli() }) { Text("Завтра") }
+                TextButton(onClick = { state.selectedDateMillis = LocalDate.now().atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli() }) { Text(stringResource(R.string.date_today)) }
+                TextButton(onClick = { state.selectedDateMillis = LocalDate.now().plusDays(1).atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli() }) { Text(stringResource(R.string.date_tomorrow)) }
             }
         }
     }

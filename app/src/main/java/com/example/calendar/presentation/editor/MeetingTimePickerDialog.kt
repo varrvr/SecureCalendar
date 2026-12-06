@@ -10,6 +10,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.example.calendar.R
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import java.time.LocalTime
@@ -26,17 +28,17 @@ internal fun MeetingTimePickerDialog(current: LocalTime, title: String,
                 verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Text(title, style = MaterialTheme.typography.headlineSmall)
                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(selected = keyboard, onClick = { keyboard = true }, label = { Text("Клавиатура") })
-                    FilterChip(selected = !keyboard, onClick = { keyboard = false }, label = { Text("Часы") })
+                    FilterChip(selected = keyboard, onClick = { keyboard = true }, label = { Text(stringResource(R.string.time_picker_keyboard)) })
+                    FilterChip(selected = !keyboard, onClick = { keyboard = false }, label = { Text(stringResource(R.string.time_picker_clock)) })
                 }
                 Box(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), contentAlignment = Alignment.Center) {
                     if (keyboard) TimeInput(state) else TimePicker(state)
                 }
-                Text("24-часовой формат", style = MaterialTheme.typography.bodySmall,
+                Text(stringResource(R.string.time_picker_24_hour), style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                    TextButton(onClick = onDismiss) { Text("Отмена") }
-                    TextButton(onClick = { onConfirm(LocalTime.of(state.hour, state.minute)) }) { Text("Выбрать") }
+                    TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) }
+                    TextButton(onClick = { onConfirm(LocalTime.of(state.hour, state.minute)) }) { Text(stringResource(R.string.common_select)) }
                 }
             }
         }

@@ -17,6 +17,8 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.example.calendar.R
 import kotlinx.coroutines.CancellationException
 import java.io.IOException
 import java.time.LocalDate
@@ -31,12 +33,14 @@ fun ArticleOfDayButton(date: LocalDate, repository: DailyArticleRepository, modi
         var loading by remember { mutableStateOf(false) }
         var article by remember { mutableStateOf<DailyArticle?>(null) }
         var teaser by remember { mutableStateOf<RussianArticleTeaser?>(null) }
-        var error by remember { mutableStateOf<String?>(null) }
+        var errorRes by remember { mutableStateOf<Int?>(null) }
+        var linkError by remember { mutableIntStateOf(0) }
         var retry by remember { mutableIntStateOf(0) }
         LaunchedEffect(expanded, retry) {
             if (!expanded || teaser != null) return@LaunchedEffect
             loading = true
-            error = null
+            errorRes = null
+            linkError = 0
             try {
                 val selected = article ?: repository.articleFor(date)
                 article = selected
@@ -44,8 +48,7 @@ fun ArticleOfDayButton(date: LocalDate, repository: DailyArticleRepository, modi
             }
             catch (cancelled: CancellationException) { throw cancelled }
             catch (_: IOException) {
-                error = if (article == null) "Не удалось загрузить статью. Проверьте интернет и попробуйте ещё раз."
-                    else "Русский перевод пока недоступен. Подключитесь к Wi-Fi и попробуйте ещё раз."
+                errorRes = if (article == null) R.string.article_load_failed else R.string.article_translation_failed
             }
             finally { loading = false }
         }
@@ -56,8 +59,8 @@ fun ArticleOfDayButton(date: LocalDate, repository: DailyArticleRepository, modi
                     horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Icon(Icons.AutoMirrored.Outlined.Article, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text("Статья дня", style = MaterialTheme.typography.labelLarge)
-                        Text(if (loading) "Готовим короткую версию на русском…" else teaser?.headline ?: "Криптография · коротко и по-русски",
+                        Text(stringResource(R.string.article_of_day), style = MaterialTheme.typography.labelLarge)
+                        Text(if (loading) stringResource(R.string.article_translation_loading) else teaser?.headline ?: stringResource(R.string.article_subtitle),
                             maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
@@ -72,25 +75,24 @@ fun ArticleOfDayButton(date: LocalDate, repository: DailyArticleRepository, modi
                         Text(teaser?.headline ?: russianArticleHeadline(selected.title), style = MaterialTheme.typography.titleSmall)
                         teaser?.let {
                             Text(it.text, style = MaterialTheme.typography.bodyMedium)
-                            Text("Автоперевод · Google Translate", style = MaterialTheme.typography.labelSmall,
+                            Text(stringResource(R.string.article_translation_credit), style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         FilledTonalButton(onClick = {
                             try { uriHandler.openUri(selected.url) }
-                            catch (_: ActivityNotFoundException) { error = "Не удалось открыть браузер." }
-                            catch (_: IllegalArgumentException) { error = "Не удалось открыть ссылку на статью." }
+                            catch (_: ActivityNotFoundException) { linkError = R.string.article_browser_failed }
+                            catch (_: IllegalArgumentException) { linkError = R.string.article_link_failed }
                         }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                            Text("Читать на ePrint")
+                            Text(stringResource(R.string.article_read))
                             Spacer(Modifier.width(8.dp))
                             Icon(Icons.AutoMirrored.Outlined.OpenInNew, null, modifier = Modifier.size(18.dp))
                         }
                     }
-                    if (loading && teaser == null) Text("Первый перевод может занять немного больше времени.",
+                    if (loading && teaser == null) Text(stringResource(R.string.article_first_translation_help),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    error?.let {
-                        Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
-                        if (teaser == null) TextButton(onClick = { retry++ }) { Text("Попробовать снова") }
-                    }
+                    errorRes?.let { Text(stringResource(it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
+                    if (linkError != 0) Text(stringResource(linkError), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                    if (errorRes != null && teaser == null) TextButton(onClick = { retry++ }) { Text(stringResource(R.string.common_retry)) }
                 }
             }
         }

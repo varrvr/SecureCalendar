@@ -43,8 +43,8 @@ fun EventEditorDialog(existingEvent: EventEntity?, selectedDate: LocalDate,
                 onSaveClick = {
                     val start = state.startDate.atTime(state.startTime).atZone(zone).toInstant()
                     val end = state.endDate.atTime(state.endTime).atZone(zone).toInstant()
-                    state = state.copy(titleError = if (state.title.isBlank()) "Введите название встречи" else null,
-                        intervalError = if (!end.isAfter(start)) "Окончание должно быть позже начала" else null)
+                    state = state.copy(titleError = if (state.title.isBlank()) com.example.calendar.R.string.editor_title_required else null,
+                        intervalError = if (!end.isAfter(start)) com.example.calendar.R.string.editor_end_after_start else null)
                     if (state.titleError == null && state.intervalError == null)
                         onSave(existingEvent, state.title.trim(), start, end, state.isPublic)
                 }, onDeleteClick = { existingEvent?.let(onDelete) }, onBackClick = onDismiss)

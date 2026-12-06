@@ -21,6 +21,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.example.calendar.R
 import com.example.calendar.util.monthFormatter
 import com.example.calendar.util.ruLocale
 import java.time.LocalDate
@@ -51,7 +53,7 @@ fun MonthCalendar(
 ) {
     val today = LocalDate.now()
     var chooseDate by rememberSaveable { mutableStateOf(false) }
-    if (chooseDate) DateSelectionDialog(selectedDate, "Перейти к дню", { chooseDate = false }) {
+    if (chooseDate) DateSelectionDialog(selectedDate, stringResource(R.string.calendar_go_to_date), { chooseDate = false }) {
         onDateSelected(it)
         chooseDate = false
     }
@@ -69,20 +71,20 @@ fun MonthCalendar(
                 Icon(Icons.Outlined.ExpandMore, null, modifier = Modifier.size(20.dp))
             }
             IconButton(onClick = onTodayClick) {
-                Icon(Icons.Outlined.Today, contentDescription = "Перейти к сегодняшнему дню")
+                Icon(Icons.Outlined.Today, contentDescription = stringResource(R.string.calendar_go_to_today))
             }
 
             IconButton(onClick = onPreviousMonth) {
                 Icon(
                     Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                    contentDescription = "Предыдущий месяц"
+                    contentDescription = stringResource(R.string.calendar_previous_month)
                 )
             }
 
             IconButton(onClick = onNextMonth) {
                 Icon(
                     Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                    contentDescription = "Следующий месяц"
+                    contentDescription = stringResource(R.string.calendar_next_month)
                 )
             }
         }
